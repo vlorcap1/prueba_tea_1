@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard CAA - Comunicación Aumentativa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #e2e8f0;
+            border-bottom: 3px solid #4a5568;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.1em;
+            transition: all 0.3s;
+            border: none;
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .tab:hover {
+            background: #cbd5e0;
+        }
+
+        .tab.active {
+            background: white;
+            color: #2d3748;
+            border-bottom: 4px solid #4a5568;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Estilos para la matriz de pictogramas */
+        .pictogram-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .pictogram {
+            background: #cbd5e0;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #a0aec0;
+        }
+
+        .pictogram:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            background: #b8c5d6;
+        }
+
+        .pictogram:active {
+            transform: scale(0.95);
+        }
+
+        .pictogram.selected {
+            border: 4px solid #48bb78;
+            box-shadow: 0 0 20px rgba(72, 187, 120, 0.6);
+        }
+
+        .pictogram-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .pictogram-text {
+            color: #2d3748;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .back-button {
+            background: #718096;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .back-button:hover {
+            background: #4a5568;
+            transform: scale(1.05);
+        }
+
+        .sentence-builder {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 100px;
+            border: 3px dashed #718096;
+        }
+
+        .sentence-builder h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+
+        .sentence {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            min-height: 60px;
+        }
+
+        .sentence-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .speak-button {
+            background: #48bb78;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .speak-button:hover {
+            background: #38a169;
+            transform: scale(1.05);
+        }
+
+        .speak-button:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+
+        .sentence-word {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #2d3748;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            animation: popIn 0.3s;
+            border: 2px solid #a0aec0;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        .clear-sentence {
+            background: #718096;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: auto;
+        }
+
+        .clear-sentence:hover {
+            background: #4a5568;
+        }
+
+        /* Estilos para la pestaña de enseñanza */
+        .lesson-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .progress-bar {
+            background: #e2e8f0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4a5568 0%, #2d3748 100%);
+            height: 100%;
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .lesson-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid #4a5568;
+        }
+
+        .lesson-card h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .lesson-card p {
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .lesson-card ul {
+            margin-left: 20px;
+            line-height: 2;
+            color: #555;
+        }
+
+        .lesson-card li {
+            margin-bottom: 10px;
+        }
+
+        .quiz-option {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            margin: 10px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .quiz-option:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .quiz-option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .quiz-option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .next-lesson-btn {
+            background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .next-lesson-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(74, 85, 104, 0.4);
+        }
+
+        .next-lesson-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .achievement {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+            animation: celebration 1s;
+        }
+
+        @keyframes celebration {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .achievement h2 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .stars {
+            font-size: 3em;
+            margin: 20px 0;
+        }
+
+        .badge-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .badge {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            background: #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .badge.earned {
+            background: linear-gradient(135deg, #ecc94b 0%, #d69e2e 100%);
+            box-shadow: 0 4px 15px rgba(236, 201, 75, 0.5);
+            animation: shine 2s infinite;
+        }
+
+        @keyframes shine {
+            0%, 100% { box-shadow: 0 4px 15px rgba(236, 201, 75, 0.5); }
+            50% { box-shadow: 0 4px 25px rgba(236, 201, 75, 0.8); }
+        }
+
+        .tip-box {
+            background: #e6fffa;
+            border-left: 4px solid #319795;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .tip-box strong {
+            color: #319795;
+        }
+
+        .video-placeholder {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 60px;
+            text-align: center;
+            margin: 20px 0;
+            border: 2px dashed #cbd5e0;
+        }
+
+        .category-title {
+            background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+
+        .pictogram.personas { background: #a0aec0; }
+        .pictogram.acciones-positivas { background: #9ae6b4; }
+        .pictogram.acciones-negativas { background: #fc8181; }
+        .pictogram.modificadores { background: #b794f4; }
+        .pictogram.necesidades { background: #fbd38d; }
+        .pictogram.respuestas { background: #90cdf4; }
+        .pictogram.emociones { background: #f6ad55; }
+        .pictogram.tiempo-lugar { background: #e9d8fd; }
+
+        @media (max-width: 768px) {
+            .pictogram-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+                gap: 10px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .tab {
+                font-size: 0.9em;
+                padding: 15px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌈 Comunicación Aumentativa Alternativa</h1>
+            <p>Sistema de pictogramas para niños con TEA</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('comunicacion')">💬 Comunicación</button>
+            <button class="tab" onclick="showTab('aprender')">👨‍👩‍👧 Guía para Padres</button>
+        </div>
+
+        <div id="comunicacion" class="tab-content active">
+            <div class="sentence-builder">
+                <h3>📝 Construye tu mensaje:</h3>
+                <div class="sentence" id="sentence"></div>
+                <div class="sentence-controls">
+                    <button class="speak-button" id="speak-btn" onclick="speakSentence()">
+                        🔊 Leer en voz alta
+                    </button>
+                    <button class="clear-sentence" onclick="clearSentence()">🗑️ Borrar</button>
+                </div>
+            </div>
+
+            <div id="main-grid">
+                <div class="category-title">Tablero Principal</div>
+                <div class="pictogram-grid">
+                    <!-- Personas -->
+                    <div class="pictogram personas" onclick="addWord('YO')">
+                        <div class="pictogram-icon">👤</div>
+                        <div class="pictogram-text">YO</div>
+                    </div>
+                    <div class="pictogram personas" onclick="addWord('TÚ')">
+                        <div class="pictogram-icon">👥</div>
+                        <div class="pictogram-text">TÚ</div>
+                    </div>
+                    <div class="pictogram personas" onclick="addWord('MAMÁ')">
+                        <div class="pictogram-icon">👩</div>
+                        <div class="pictogram-text">MAMÁ</div>
+                    </div>
+                    <div class="pictogram personas" onclick="addWord('PAPÁ')">
+                        <div class="pictogram-icon">👨</div>
+                        <div class="pictogram-text">PAPÁ</div>
+                    </div>
+                    <div class="pictogram personas" onclick="addWord('AMIGO')">
+                        <div class="pictogram-icon">👦</div>
+                        <div class="pictogram-text">AMIGO</div>
+                    </div>
+                    <div class="pictogram personas" onclick="addWord('PERSONAS')">
+                        <div class="pictogram-icon">👨‍👩‍👧‍👦</div>
+                        <div class="pictogram-text">PERSONAS</div>
+                    </div>
+
+                    <!-- Verbos/Acciones -->
+                    <div class="pictogram acciones-positivas" onclick="addWord('QUIERO')">
+                        <div class="pictogram-icon">🙏</div>
+                        <div class="pictogram-text">QUIERO</div>
+                    </div>
+                    <div class="pictogram acciones-negativas" onclick="addWord('NO QUIERO')">
+                        <div class="pictogram-icon">🚫</div>
+                        <div class="pictogram-text">NO QUIERO</div>
+                    </div>
+                    <div class="pictogram acciones-positivas" onclick="addWord('ME GUSTA')">
+                        <div class="pictogram-icon">❤️</div>
+                        <div class="pictogram-text">ME GUSTA</div>
+                    </div>
+                    <div class="pictogram acciones-negativas" onclick="addWord('NO ME GUSTA')">
+                        <div class="pictogram-icon">💔</div>
+                        <div class="pictogram-text">NO ME GUSTA</div>
+                    </div>
+                    <div class="pictogram modificadores" onclick="addWord('MÁS')">
+                        <div class="pictogram-icon">➕</div>
+                        <div class="pictogram-text">MÁS</div>
+                    </div>
+                    <div class="pictogram modificadores" onclick="addWord('MENOS')">
+                        <div class="pictogram-icon">➖</div>
+                        <div class="pictogram-text">MENOS</div>
+                    </div>
+
+                    <!-- Categorías con sub-menús -->
+                    <div class="pictogram necesidades" onclick="showSubMenu('comer')">
+                        <div class="pictogram-icon">🍽️</div>
+                        <div class="pictogram-text">COMER</div>
+                    </div>
+                    <div class="pictogram necesidades" onclick="showSubMenu('beber')">
+                        <div class="pictogram-icon">🥤</div>
+                        <div class="pictogram-text">BEBER</div>
+                    </div>
+                    <div class="pictogram necesidades" onclick="addWord('BAÑO')">
+                        <div class="pictogram-icon">🚽</div>
+                        <div class="pictogram-text">BAÑO</div>
+                    </div>
+                    <div class="pictogram necesidades" onclick="addWord('DORMIR')">
+                        <div class="pictogram-icon">😴</div>
+                        <div class="pictogram-text">DORMIR</div>
+                    </div>
+                    <div class="pictogram necesidades" onclick="addWord('JUGAR')">
+                        <div class="pictogram-icon">🎮</div>
+                        <div class="pictogram-text">JUGAR</div>
+                    </div>
+                    <div class="pictogram necesidades" onclick="addWord('IR')">
+                        <div class="pictogram-icon">🚶</div>
+                        <div class="pictogram-text">IR</div>
+                    </div>
+
+                    <!-- Respuestas básicas -->
+                    <div class="pictogram respuestas" onclick="addWord('SÍ')">
+                        <div class="pictogram-icon">✅</div>
+                        <div class="pictogram-text">SÍ</div>
+                    </div>
+                    <div class="pictogram respuestas" onclick="addWord('NO')">
+                        <div class="pictogram-icon">❌</div>
+                        <div class="pictogram-text">NO</div>
+                    </div>
+                    <div class="pictogram respuestas" onclick="addWord('AYUDA')">
+                        <div class="pictogram-icon">🆘</div>
+                        <div class="pictogram-text">AYUDA</div>
+                    </div>
+                    <div class="pictogram respuestas" onclick="addWord('PARAR')">
+                        <div class="pictogram-icon">🛑</div>
+                        <div class="pictogram-text">PARAR</div>
+                    </div>
+                    <div class="pictogram respuestas" onclick="addWord('ESPERAR')">
+                        <div class="pictogram-icon">⏰</div>
+                        <div class="pictogram-text">ESPERAR</div>
+                    </div>
+                    <div class="pictogram respuestas" onclick="addWord('TERMINAR')">
+                        <div class="pictogram-icon">🏁</div>
+                        <div class="pictogram-text">TERMINAR</div>
+                    </div>
+
+                    <!-- Emociones -->
+                    <div class="pictogram emociones" onclick="showSubMenu('emociones')">
+                        <div class="pictogram-icon">😊</div>
+                        <div class="pictogram-text">EMOCIONES</div>
+                    </div>
+                    <div class="pictogram emociones" onclick="addWord('TRISTE')">
+                        <div class="pictogram-icon">😢</div>
+                        <div class="pictogram-text">TRISTE</div>
+                    </div>
+                    <div class="pictogram emociones" onclick="addWord('ENOJADO')">
+                        <div class="pictogram-icon">😠</div>
+                        <div class="pictogram-text">ENOJADO</div>
+                    </div>
+                    <div class="pictogram emociones" onclick="addWord('CANSADO')">
+                        <div class="pictogram-icon">😫</div>
+                        <div class="pictogram-text">CANSADO</div>
+                    </div>
+                    <div class="pictogram emociones" onclick="addWord('BIEN')">
+                        <div class="pictogram-icon">👍</div>
+                        <div class="pictogram-text">BIEN</div>
+                    </div>
+                    <div class="pictogram emociones" onclick="addWord('MAL')">
+                        <div class="pictogram-icon">👎</div>
+                        <div class="pictogram-text">MAL</div>
+                    </div>
+
+                    <!-- Tiempo y lugar -->
+                    <div class="pictogram tiempo-lugar" onclick="addWord('AQUÍ')">
+                        <div class="pictogram-icon">📍</div>
+                        <div class="pictogram-text">AQUÍ</div>
+                    </div>
+                    <div class="pictogram tiempo-lugar" onclick="addWord('ALLÁ')">
+                        <div class="pictogram-icon">👉</div>
+                        <div class="pictogram-text">ALLÁ</div>
+                    </div>
+                    <div class="pictogram tiempo-lugar" onclick="addWord('AHORA')">
+                        <div class="pictogram-icon">⏱️</div>
+                        <div class="pictogram-text">AHORA</div>
+                    </div>
+                    <div class="pictogram tiempo-lugar" onclick="addWord('DESPUÉS')">
+                        <div class="pictogram-icon">⌛</div>
+                        <div class="pictogram-text">DESPUÉS</div>
+                    </div>
+                    <div class="pictogram tiempo-lugar" onclick="addWord('HOY')">
+                        <div class="pictogram-icon">📅</div>
+                        <div class="pictogram-text">HOY</div>
+                    </div>
+                    <div class="pictogram tiempo-lugar" onclick="addWord('MAÑANA')">
+                        <div class="pictogram-icon">🌅</div>
+                        <div class="pictogram-text">MAÑANA</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub-menú COMER -->
+            <div id="submenu-comer" style="display: none;">
+                <button class="back-button" onclick="showMainMenu()">⬅️ Volver</button>
+                <div class="category-title">🍽️ Comida</div>
+                <div class="pictogram-grid">
+                    <div class="pictogram" onclick="addWord('PAN')" >
+                        <div class="pictogram-icon">🍞</div>
+                        <div class="pictogram-text">PAN</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('ARROZ')" >
+                        <div class="pictogram-icon">🍚</div>
+                        <div class="pictogram-text">ARROZ</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('PASTA')" >
+                        <div class="pictogram-icon">🍝</div>
+                        <div class="pictogram-text">PASTA</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('GALLETAS')" >
+                        <div class="pictogram-icon">🍪</div>
+                        <div class="pictogram-text">GALLETAS</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('FRUTA')" >
+                        <div class="pictogram-icon">🍎</div>
+                        <div class="pictogram-text">FRUTA</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('MANZANA')" >
+                        <div class="pictogram-icon">🍎</div>
+                        <div class="pictogram-text">MANZANA</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('PLÁTANO')" >
+                        <div class="pictogram-icon">🍌</div>
+                        <div class="pictogram-text">PLÁTANO</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('NARANJA')" >
+                        <div class="pictogram-icon">🍊</div>
+                        <div class="pictogram-text">NARANJA</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('POLLO')" >
+                        <div class="pictogram-icon">🍗</div>
+                        <div class="pictogram-text">POLLO</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('PESCADO')" >
+                        <div class="pictogram-icon">🐟</div>
+                        <div class="pictogram-text">PESCADO</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('HUEVO')" >
+                        <div class="pictogram-icon">🥚</div>
+                        <div class="pictogram-text">HUEVO</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('POSTRE')" >
+                        <div class="pictogram-icon">🍰</div>
+                        <div class="pictogram-text">POSTRE</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub-menú BEBER -->
+            <div id="submenu-beber" style="display: none;">
+                <button class="back-button" onclick="showMainMenu()">⬅️ Volver</button>
+                <div class="category-title">🥤 Bebidas</div>
+                <div class="pictogram-grid">
+                    <div class="pictogram" onclick="addWord('AGUA')" >
+                        <div class="pictogram-icon">💧</div>
+                        <div class="pictogram-text">AGUA</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('JUGO')" >
+                        <div class="pictogram-icon">🧃</div>
+                        <div class="pictogram-text">JUGO</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('LECHE')" >
+                        <div class="pictogram-icon">🥛</div>
+                        <div class="pictogram-text">LECHE</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('BEBIDA')" >
+                        <div class="pictogram-icon">🥤</div>
+                        <div class="pictogram-text">BEBIDA</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('FRÍA')" >
+                        <div class="pictogram-icon">🧊</div>
+                        <div class="pictogram-text">FRÍA</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('CALIENTE')" >
+                        <div class="pictogram-icon">♨️</div>
+                        <div class="pictogram-text">CALIENTE</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('MUCHA')" >
+                        <div class="pictogram-icon">📈</div>
+                        <div class="pictogram-text">MUCHA</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('POCA')" >
+                        <div class="pictogram-icon">📉</div>
+                        <div class="pictogram-text">POCA</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('VASO')" >
+                        <div class="pictogram-icon">🥃</div>
+                        <div class="pictogram-text">VASO</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('BOTELLA')" >
+                        <div class="pictogram-icon">🍼</div>
+                        <div class="pictogram-text">BOTELLA</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub-menú EMOCIONES -->
+            <div id="submenu-emociones" style="display: none;">
+                <button class="back-button" onclick="showMainMenu()">⬅️ Volver</button>
+                <div class="category-title">😊 Emociones y Sensaciones</div>
+                <div class="pictogram-grid">
+                    <div class="pictogram" onclick="addWord('FELIZ')" >
+                        <div class="pictogram-icon">😄</div>
+                        <div class="pictogram-text">FELIZ</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('TRISTE')" >
+                        <div class="pictogram-icon">😢</div>
+                        <div class="pictogram-text">TRISTE</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('ENOJADO')" >
+                        <div class="pictogram-icon">😠</div>
+                        <div class="pictogram-text">ENOJADO</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('ASUSTADO')" >
+                        <div class="pictogram-icon">😨</div>
+                        <div class="pictogram-text">ASUSTADO</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('CANSADO')" >
+                        <div class="pictogram-icon">😫</div>
+                        <div class="pictogram-text">CANSADO</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('ABURRIDO')" >
+                        <div class="pictogram-icon">😑</div>
+                        <div class="pictogram-text">ABURRIDO</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('NERVIOSO')" >
+                        <div class="pictogram-icon">😰</div>
+                        <div class="pictogram-text">NERVIOSO</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('TRANQUILO')" >
+                        <div class="pictogram-icon">😌</div>
+                        <div class="pictogram-text">TRANQUILO</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('DOLOR')" >
+                        <div class="pictogram-icon">🤕</div>
+                        <div class="pictogram-text">DOLOR</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('HAMBRE')" >
+                        <div class="pictogram-icon">🤤</div>
+                        <div class="pictogram-text">HAMBRE</div>
+                    </div>
+                    <div class="pictogram" onclick="addWord('SED')" >
+                        <div class="pictogram-icon">🥵</div>
+                        <div class="pictogram-text">SED</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="aprender" class="tab-content">
+            <div class="lesson-container">
+                <h2 style="text-align: center; color: #2d3748; margin-bottom: 30px;">
+                    🎓 Programa de Capacitación para Padres
+                    <br><small style="font-size: 0.6em; color: #718096; font-weight: normal;">Aprenda técnicas profesionales de fonoaudiología</small>
+                </h2>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress" style="width: 0%">0%</div>
+                </div>
+
+                <div class="badge-container">
+                    <div class="badge" id="badge1" title="Principiante">🌱</div>
+                    <div class="badge" id="badge2" title="Aprendiz">📚</div>
+                    <div class="badge" id="badge3" title="Experto">🏆</div>
+                    <div class="badge" id="badge4" title="Maestro">👑</div>
+                </div>
+
+                <div id="lesson-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let sentence = [];
+        let currentLesson = 0;
+        let completedLessons = 0;
+
+        const lessons = [
+            {
+                title: "Lección 1: Introducción a la CAA",
+                content: `
+                    <p><strong>¡Bienvenido al programa de Comunicación Aumentativa Alternativa!</strong></p>
+                    <p>La CAA es un sistema que ayuda a las personas con dificultades del habla a comunicarse usando pictogramas, símbolos y otros apoyos visuales.</p>
+                    
+                    <div class="tip-box">
+                        <strong>💡 Consejo Profesional:</strong> La paciencia es fundamental. Cada niño aprende a su propio ritmo. Celebre cada pequeño logro.
+                    </div>
+
+                    <h4>Principios fundamentales:</h4>
+                    <ul>
+                        <li><strong>Modelado constante:</strong> Use los pictogramas usted mismo mientras habla</li>
+                        <li><strong>Acceso siempre disponible:</strong> El tablero debe estar visible en todo momento</li>
+                        <li><strong>Sin presión:</strong> Nunca fuerce al niño a usar los pictogramas</li>
+                        <li><strong>Refuerzo positivo:</strong> Celebre cada intento de comunicación</li>
+                        <li><strong>Rutinas consistentes:</strong> Use los pictogramas en las mismas situaciones diarias</li>
+                    </ul>
+
+                    <div class="tip-box" style="background: #fff5f5; border-left-color: #e53e3e;">
+                        <strong style="color: #e53e3e;">📌 Recuerde:</strong> La práctica constante es la clave del éxito. Dedique al menos 15-20 minutos diarios al modelado de pictogramas.
+                    </div>
+                `,
+                quiz: {
+                    question: "¿Cuál es el principio MÁS importante al introducir la CAA?",
+                    options: [
+                        "Forzar al niño a usar los pictogramas desde el primer día",
+                        "Modelar el uso de pictogramas mientras usted habla naturalmente",
+                        "Esconder el tablero cuando no se esté usando",
+                        "Corregir constantemente al niño"
+                    ],
+                    correct: 1
+                }
+            },
+            {
+                title: "Lección 2: Técnica del Modelado",
+                content: `
+                    <p><strong>El modelado es la técnica más efectiva para enseñar CAA.</strong></p>
+                    
+                    <h4>¿Qué es el modelado?</h4>
+                    <p>Es usar los pictogramas usted mismo mientras habla con su hijo, demostrando cómo se usa el sistema de comunicación.</p>
+
+                    <div class="tip-box">
+                        <strong>💡 Ejemplo práctico:</strong> Si va a darle agua, señale los pictogramas "TÚ" + "QUIERO" + "AGUA" mientras dice en voz alta: "Tú quieres agua".
+                    </div>
+
+                    <h4>Pasos del modelado efectivo:</h4>
+                    <ul>
+                        <li><strong>Paso 1:</strong> Hable normalmente con su hijo</li>
+                        <li><strong>Paso 2:</strong> Mientras habla, toque o señale los pictogramas correspondientes</li>
+                        <li><strong>Paso 3:</strong> NO espere que el niño responda inmediatamente</li>
+                        <li><strong>Paso 4:</strong> Repita este proceso 20-30 veces al día en situaciones naturales</li>
+                        <li><strong>Paso 5:</strong> Sea consistente: use siempre los mismos pictogramas para las mismas palabras</li>
+                    </ul>
+
+                    <h4>Errores comunes a evitar:</h4>
+                    <ul>
+                        <li>❌ Esperar que el niño use pictogramas antes de que usted los haya modelado suficientemente</li>
+                        <li>❌ Modelar solo cuando quiere que el niño comunique algo</li>
+                        <li>❌ Usar demasiados pictogramas al principio (empiece con 2-3 palabras)</li>
+                        <li>❌ Frustrarse si el niño no responde de inmediato</li>
+                    </ul>
+
+                    <div class="tip-box" style="background: #fef5e7; border-left-color: #f39c12;">
+                        <strong style="color: #f39c12;">⚡ Acción inmediata:</strong> Hoy mismo, modele al menos 5 veces el uso de un pictograma durante las comidas o juegos con su hijo.
+                    </div>
+                `,
+                quiz: {
+                    question: "¿Cuántas veces al día aproximadamente debería modelar el uso de pictogramas?",
+                    options: [
+                        "1-5 veces al día",
+                        "20-30 veces al día en situaciones naturales",
+                        "Solo cuando el niño pide algo",
+                        "Una vez por semana"
+                    ],
+                    correct: 1
+                }
+            },
+            {
+                title: "Lección 3: Comenzando con Mensajes Simples",
+                content: `
+                    <p><strong>Empiece con mensajes de 1-2 palabras y progrese gradualmente.</strong></p>
+                    
+                    <h4>Primeros pictogramas recomendados:</h4>
+                    <ul>
+                        <li><strong>QUIERO:</strong> Es motivador y útil en muchas situaciones</li>
+                        <li><strong>MÁS:</strong> Ayuda a extender actividades placenteras</li>
+                        <li><strong>TERMINAR:</strong> Da control al niño sobre las actividades</li>
+                        <li><strong>AYUDA:</strong> Fomenta la comunicación funcional</li>
+                        <li><strong>SÍ / NO:</strong> Permiten respuestas básicas</li>
+                    </ul>
+
+                    <div class="tip-box">
+                        <strong>💡 Progresión recomendada:</strong> Empiece con "QUIERO" + objeto favorito. Cuando domine esto (puede tomar semanas), añada más palabras.
+                    </div>
+
+                    <h4>Construcción de frases paso a paso:</h4>
+                    <ul>
+                        <li><strong>Nivel 1:</strong> Una palabra - "AGUA"</li>
+                        <li><strong>Nivel 2:</strong> Dos palabras - "QUIERO" + "AGUA"</li>
+                        <li><strong>Nivel 3:</strong> Tres palabras - "YO" + "QUIERO" + "AGUA"</li>
+                        <li><strong>Nivel 4:</strong> Frases más complejas - "YO" + "QUIERO" + "MÁS" + "AGUA"</li>
+                    </ul>
+
+                    <h4>Estrategias de motivación:</h4>
+                    <ul>
+                        <li>🎯 Use objetos o actividades altamente preferidas</li>
+                        <li>🎯 Cree oportunidades naturales de comunicación (ej: ponga el juguete favorito a la vista pero fuera de alcance)</li>
+                        <li>🎯 Espere antes de satisfacer necesidades obvias (sabotaje amigable)</li>
+                        <li>🎯 Ofrezca opciones: muestre dos pictogramas y deje que elija</li>
+                    </ul>
+
+                    <div class="tip-box" style="background: #f0fdf4; border-left-color: #22c55e;">
+                        <strong style="color: #22c55e;">✨ Momento de reflexión:</strong> Anote en un cuaderno tres situaciones diarias donde su hijo podría beneficiarse del uso de pictogramas.
+                    </div>
+                `,
+                quiz: {
+                    question: "¿Cuál es la mejor forma de introducir los primeros pictogramas?",
+                    options: [
+                        "Enseñar todos los pictogramas al mismo tiempo",
+                        "Empezar con palabras motivadoras como QUIERO + objeto favorito",
+                        "Comenzar con frases complejas de 5 palabras",
+                        "Esperar a que el niño lo pida"
+                    ],
+                    correct: 1
+                }
+            },
+            {
+                title: "Lección 4: Expansión del Vocabulario",
+                content: `
+                    <p><strong>Una vez establecida la comunicación básica, expanda el vocabulario estratégicamente.</strong></p>
+                    
+                    <h4>Categorías prioritarias de vocabulario:</h4>
+                    <ul>
+                        <li><strong>1. Necesidades básicas:</strong> COMER, BEBER, BAÑO, DORMIR</li>
+                        <li><strong>2. Personas importantes:</strong> MAMÁ, PAPÁ, nombres de hermanos</li>
+                        <li><strong>3. Emociones:</strong> FELIZ, TRISTE, ENOJADO</li>
+                        <li><strong>4. Actividades favoritas:</strong> JUGAR, específicos de juegos preferidos</li>
+                        <li><strong>5. Conceptos sociales:</strong> AYUDA, ESPERAR, POR FAVOR</li>
+                    </ul>
+
+                    <div class="tip-box">
+                        <strong>💡 Regla de oro:</strong> Añada nuevos pictogramas basándose en los intereses y necesidades ACTUALES del niño, no en lo que cree que "debería" aprender.
+                    </div>
+
+                    <h4>Cómo introducir nuevos pictogramas:</h4>
+                    <ul>
+                        <li><strong>Paso 1:</strong> Identifique una palabra que el niño necesita frecuentemente</li>
+                        <li><strong>Paso 2:</strong> Añada el pictograma al tablero en una posición consistente</li>
+                        <li><strong>Paso 3:</strong> Modele el nuevo pictograma 10-15 veces antes de esperar que lo use</li>
+                        <li><strong>Paso 4:</strong> Use el pictograma en múltiples contextos</li>
+                        <li><strong>Paso 5:</strong> Combine el nuevo pictograma con los que ya domina</li>
+                    </ul>
+
+                    <h4>Uso de sub-matrices (categorías):</h4>
+                    <p>Las sub-matrices organizan vocabulario relacionado. Por ejemplo, al tocar "COMER", se despliegan opciones específicas de comida.</p>
+                    <ul>
+                        <li>✅ Ventaja: Permite mucho vocabulario sin saturar el tablero principal</li>
+                        <li>✅ Enseñe: Muestre cómo navegar - "toca COMER, luego toca MANZANA"</li>
+                        <li>✅ Practique: La navegación por categorías requiere práctica</li>
+                    </ul>
+
+                    <div class="tip-box" style="background: #ede9fe; border-left-color: #a855f7;">
+                        <strong style="color: #a855f7;">🎯 Desafío semanal:</strong> Identifique 3 nuevos contextos donde pueda introducir pictogramas que sean significativos para su hijo.
+                    </div>
+                `,
+                quiz: {
+                    question: "¿Cuál es la mejor estrategia para añadir nuevo vocabulario?",
+                    options: [
+                        "Añadir 10 palabras nuevas cada día",
+                        "Basarse en los intereses actuales del niño y modelar 10-15 veces antes de esperar uso",
+                        "Enseñar solo palabras académicas",
+                        "Esperar a que el niño domine todas las palabras actuales primero"
+                    ],
+                    correct: 1
+                }
+            },
+            {
+                title: "Lección 5: Manejo de Frustraciones y Celebración de Logros",
+                content: `
+                    <p><strong>El camino de la CAA tiene altibajos. Aprenda a manejar desafíos y celebrar cada victoria.</strong></p>
+                    
+                    <h4>Desafíos comunes y soluciones:</h4>
+                    
+                    <p><strong>Desafío 1: "Mi hijo no usa los pictogramas"</strong></p>
+                    <ul>
+                        <li>✅ Solución: Aumente el modelado (objetivo: 40-50 veces/día)</li>
+                        <li>✅ Revise: ¿Está usando palabras motivadoras para el niño?</li>
+                        <li>✅ Espere: Puede tomar semanas o meses de modelado antes de ver uso independiente</li>
+                    </ul>
+
+                    <p><strong>Desafío 2: "Solo usa un pictograma para todo"</strong></p>
+                    <ul>
+                        <li>✅ Solución: ¡Esto es PROGRESO! Está comunicando intencionalmente</li>
+                        <li>✅ Expanda: Modele combinaciones - "sí, quieres. Quieres AGUA"</li>
+                        <li>✅ No corrija: Responda a la intención comunicativa</li>
+                    </ul>
+
+                    <div class="tip-box">
+                        <strong>💡 Recuerde:</strong> El uso de cualquier pictograma, incluso si es "incorrecto", muestra que el niño entiende que los símbolos tienen poder comunicativo. ¡Eso es enorme!
+                    </div>
+
+                    <p><strong>Desafío 3: "Prefiere gritar o llorar que usar pictogramas"</strong></p>
+                    <ul>
+                        <li>✅ Solución: No castigue comportamientos anteriores</li>
+                        <li>✅ Modele durante el episodio: "Veo que estás ENOJADO. Estás enojado porque quieres MÁS GALLETAS"</li>
+                        <li>✅ Refuerce positivamente cuando use pictogramas, incluso parcialmente</li>
+                    </ul>
+
+                    <h4>Celebración de logros:</h4>
+                    <ul>
+                        <li>🌟 <strong>Primera mirada intencional</strong> a un pictograma</li>
+                        <li>🌟 <strong>Primer toque</strong> de cualquier pictograma</li>
+                        <li>🌟 <strong>Primera comunicación funcional</strong> (pidió algo específico)</li>
+                        <li>🌟 <strong>Primera combinación de 2 palabras</strong></li>
+                        <li>🌟 <strong>Primera iniciativa comunicativa</strong> (sin que nadie pregunte)</li>
+                        <li>🌟 <strong>Uso en nuevo contexto</strong> (generalizó el aprendizaje)</li>
+                    </ul>
+
+                    <div class="tip-box">
+                        <strong>💡 Autocuidado:</strong> Este proceso puede ser emocionalmente agotador. Celebre sus propios esfuerzos como padre/madre. Cada vez que modela, está haciendo un trabajo increíble.
+                    </div>
+
+                    <h4>Registro de progreso:</h4>
+                    <p>Mantenga un diario simple:</p>
+                    <ul>
+                        <li>📝 Fecha del primer uso de cada pictograma</li>
+                        <li>📝 Contextos en los que usa CAA</li>
+                        <li>📝 Combinaciones nuevas que crea</li>
+                        <li>📝 Sus propias observaciones y sentimientos</li>
+                    </ul>
+
+                    <h4>Recursos adicionales recomendados:</h4>
+                    <ul>
+                        <li>📱 ARASAAC: Portal de pictogramas gratuitos (www.arasaac.org)</li>
+                        <li>📚 Grupos de apoyo de familias con TEA en tu comunidad</li>
+                        <li>🏥 Consulta con un fonoaudiólogo especializado en CAA</li>
+                        <li>💻 Apps recomendadas: LetMe Talk, Proloquo2Go, COCO</li>
+                    </ul>
+
+                    <div class="tip-box" style="background: #fef3c7; border-left-color: #f59e0b;">
+                        <strong style="color: #f59e0b;">🌟 Celebración:</strong> Al completar este programa, usted está dando a su hijo una herramienta invaluable para expresarse. ¡Eso es extraordinario!
+                    </div>
+
+                    <div class="achievement" id="final-achievement" style="display: none;">
+                        <h2>🎉 ¡FELICITACIONES! 🎉</h2>
+                        <div class="stars">⭐⭐⭐⭐⭐</div>
+                        <p style="font-size: 1.2em;">Has completado el programa de capacitación en CAA</p>
+                        <p style="margin-top: 15px;">Ahora tienes las herramientas y conocimientos fundamentales para apoyar la comunicación de tu hijo.</p>
+                        <p style="margin-top: 10px; font-weight: 600;">Recuerda: La consistencia y la paciencia son tus mejores aliadas.</p>
+                    </div>
+                `,
+                quiz: {
+                    question: "Si tu hijo solo usa un pictograma para todo, ¿cuál es la mejor respuesta?",
+                    options: [
+                        "Corregirlo inmediatamente cada vez",
+                        "Reconocer que es progreso y modelar expansiones sin corregir",
+                        "Quitarle el acceso a ese pictograma",
+                        "Ignorar todos sus intentos comunicativos"
+                    ],
+                    correct: 1
+                }
+            }
+        ];
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+
+            if (tabName === 'aprender') {
+                loadLesson(currentLesson);
+            }
+        }
+
+        function addWord(word) {
+            sentence.push(word);
+            updateSentence();
+            updateSpeakButton();
+            
+            // Efecto visual
+            const pictograms = document.querySelectorAll('.pictogram');
+            pictograms.forEach(p => {
+                if (p.querySelector('.pictogram-text').textContent === word) {
+                    p.classList.add('selected');
+                    setTimeout(() => p.classList.remove('selected'), 300);
+                }
+            });
+        }
+
+        function updateSentence() {
+            const sentenceDiv = document.getElementById('sentence');
+            if (sentence.length === 0) {
+                sentenceDiv.innerHTML = '<span style="color: #a0aec0; font-style: italic;">Selecciona pictogramas para construir tu mensaje...</span>';
+            } else {
+                sentenceDiv.innerHTML = sentence.map(word => 
+                    `<span class="sentence-word">${word}</span>`
+                ).join('');
+            }
+        }
+
+        function clearSentence() {
+            sentence = [];
+            updateSentence();
+            updateSpeakButton();
+        }
+
+        function updateSpeakButton() {
+            const speakBtn = document.getElementById('speak-btn');
+            if (speakBtn) {
+                speakBtn.disabled = sentence.length === 0;
+            }
+        }
+
+        function speakSentence() {
+            if (sentence.length === 0) return;
+            
+            // Verificar si el navegador soporta Web Speech API
+            if ('speechSynthesis' in window) {
+                // Cancelar cualquier lectura en progreso
+                window.speechSynthesis.cancel();
+                
+                // Crear el mensaje a leer
+                const text = sentence.join(' ');
+                const utterance = new SpeechSynthesisUtterance(text);
+                
+                // Configurar el idioma español
+                utterance.lang = 'es-ES';
+                utterance.rate = 0.9; // Velocidad ligeramente más lenta para mayor claridad
+                utterance.pitch = 1.1; // Tono un poco más alto, más amigable
+                utterance.volume = 1;
+                
+                // Feedback visual durante la lectura
+                const speakBtn = document.getElementById('speak-btn');
+                speakBtn.style.background = '#38a169';
+                speakBtn.innerHTML = '🔊 Reproduciendo...';
+                
+                utterance.onend = function() {
+                    speakBtn.style.background = '#48bb78';
+                    speakBtn.innerHTML = '🔊 Leer en voz alta';
+                };
+                
+                utterance.onerror = function() {
+                    speakBtn.style.background = '#48bb78';
+                    speakBtn.innerHTML = '🔊 Leer en voz alta';
+                    alert('Error al reproducir el audio. Por favor, intenta nuevamente.');
+                };
+                
+                // Reproducir
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert('Tu navegador no soporta la función de lectura de voz. Por favor, usa Chrome, Edge o Safari.');
+            }
+        }
+
+        function showSubMenu(menu) {
+            document.getElementById('main-grid').style.display = 'none';
+            document.getElementById('submenu-' + menu).style.display = 'block';
+        }
+
+        function showMainMenu() {
+            document.getElementById('main-grid').style.display = 'block';
+            document.querySelectorAll('[id^="submenu-"]').forEach(sm => sm.style.display = 'none');
+        }
+
+        function loadLesson(index) {
+            const lesson = lessons[index];
+            const content = document.getElementById('lesson-content');
+            
+            content.innerHTML = `
+                <div class="lesson-card">
+                    <h3>${lesson.title}</h3>
+                    ${lesson.content}
+                    
+                    <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                        <h4 style="color: #667eea; margin-bottom: 15px;">✍️ Evaluación de Comprensión:</h4>
+                        <p style="font-weight: 600; margin-bottom: 15px;">${lesson.quiz.question}</p>
+                        <div id="quiz-options">
+                            ${lesson.quiz.options.map((opt, i) => 
+                                `<div class="quiz-option" onclick="checkAnswer(${i})">${opt}</div>`
+                            ).join('')}
+                        </div>
+                    </div>
+                    
+                    <button class="next-lesson-btn" id="next-btn" onclick="nextLesson()" disabled>
+                        Siguiente Lección →
+                    </button>
+                </div>
+            `;
+        }
+
+        function checkAnswer(selected) {
+            const lesson = lessons[currentLesson];
+            const options = document.querySelectorAll('.quiz-option');
+            const nextBtn = document.getElementById('next-btn');
+            
+            options.forEach((opt, i) => {
+                opt.style.pointerEvents = 'none';
+                if (i === lesson.quiz.correct) {
+                    opt.classList.add('correct');
+                } else if (i === selected) {
+                    opt.classList.add('incorrect');
+                }
+            });
+
+            if (selected === lesson.quiz.correct) {
+                nextBtn.disabled = false;
+                nextBtn.style.animation = 'celebration 0.5s';
+            }
+        }
+
+        function nextLesson() {
+            completedLessons++;
+            updateProgress();
+            
+            if (currentLesson < lessons.length - 1) {
+                currentLesson++;
+                loadLesson(currentLesson);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                document.getElementById('final-achievement').style.display = 'block';
+                document.getElementById('next-btn').style.display = 'none';
+            }
+        }
+
+        function updateProgress() {
+            const progress = Math.round((completedLessons / lessons.length) * 100);
+            const progressFill = document.getElementById('progress');
+            progressFill.style.width = progress + '%';
+            progressFill.textContent = progress + '%';
+
+            // Actualizar insignias
+            if (completedLessons >= 1) document.getElementById('badge1').classList.add('earned');
+            if (completedLessons >= 2) document.getElementById('badge2').classList.add('earned');
+            if (completedLessons >= 4) document.getElementById('badge3').classList.add('earned');
+            if (completedLessons >= 5) document.getElementById('badge4').classList.add('earned');
+        }
+
+        // Inicializar
+        window.onload = function() {
+            loadLesson(0);
+        };
+    </script>
+</body>
+</html>
